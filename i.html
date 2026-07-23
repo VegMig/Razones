@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Un Detalle Especial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --bg-color: #f5f0eb;
+      --text-color: #1a1a1a;
+      --accent-color: #8c7a6b;
+      --card-bg: #FAF7F2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: 'Cormorant Garamond', serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      padding: 20px;
+      text-align: center;
+      z-index: 10;
+    }
+
+    /* Tarjetas Interactivas de Secuencia */
+    .slide-card {
+      background-color: var(--card-bg);
+      border: 1px solid rgba(0,0,0,0.05);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+      padding: 60px 20px;
+      border-radius: 12px;
+      min-height: 420px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.5s ease;
+      animation: fadeIn 0.6s ease-in-out;
+    }
+
+    .slide-card h1 {
+      font-size: 2.5rem;
+      letter-spacing: 2px;
+      line-height: 1.2;
+      text-transform: uppercase;
+      font-weight: 400;
+    }
+
+    .slide-card h2 {
+      font-size: 3.5rem;
+      font-weight: 400;
+      margin-bottom: 10px;
+    }
+
+    .slide-card p {
+      font-size: 1.8rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      font-size: 1.2rem !important;
+      color: var(--accent-color);
+      margin-top: 5px;
+    }
+
+    /* Botones */
+    .btn {
+      background: transparent;
+      border: 1px solid var(--text-color);
+      color: var(--text-color);
+      padding: 14px 28px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-top: 30px;
+      transition: all 0.3s ease;
+      border-radius: 4px;
+    }
+
+    .btn:hover {
+      background-color: var(--text-color);
+      color: var(--bg-color);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Pantalla de las 100 cosas */
+    .list-section {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .list-header {
+      text-align: center;
+      margin-bottom: 25px;
+      animation: fadeIn 1s ease;
+    }
+
+    .grid-100 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 15px;
+      position: relative;
+    }
+
+    /* Animación de Disparo desde el centro */
+    .burst-item {
+      background: var(--card-bg);
+      padding: 18px 15px;
+      border-radius: 8px;
+      border: 1px solid rgba(0,0,0,0.05);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+      text-align: left;
+      font-size: 1.15rem;
+      opacity: 0;
+      transform: scale(0) translate(0, 0);
+      animation: popOut 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .burst-item span {
+      font-weight: 600;
+      color: var(--accent-color);
+      margin-right: 6px;
+    }
+
+    @keyframes popOut {
+      0% {
+        opacity: 0;
+        transform: scale(0.2) translate(var(--tx), var(--ty));
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translate(0, 0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Contenedor Inicial -->
+  <div class="container" id="main-container">
+    <div id="card-display" class="slide-card">
+      <div id="card-content"></div>
+      <button id="next-btn" class="btn" onclick="nextSlide()">Siguiente</button>
+    </div>
+  </div>
+
+  <!-- Vista Completa de las 100 Razones -->
+  <div id="final-list" class="list-section hidden">
+    <div class="list-header">
+      <h2 style="font-size: 2.5rem; font-weight: 400;">100 COSAS QUE QUIERO DE TI</h2>
+    </div>
+    <div class="grid-100" id="items-container"></div>
+  </div>
+
+  <script>
+    // Secuencia de pantallas
+    const slides = [
+      { html: '<h1>3 COSAS QUE QUIERO DE TI:</h1>', btnText: 'Siguiente' },
+      { html: '<h2>1.</h2><p>UN ABRAZO</p><p class="subtitle">(DE TI)</p>', btnText: 'Siguiente' },
+      { html: '<h2>2.</h2><p>UN BESO</p><p class="subtitle">(DE TI)</p>', btnText: 'Siguiente' },
+      { html: '<h2>3.</h2><p>TU SONRISA</p><p class="subtitle">(CADA DÍA)</p>', btnText: '¿Quieres saber la verdad? ✨' }
+    ];
+
+    // Lista completa de las 100 cosas
+    const items = [
+      "Un abrazo tuyo.", "Un beso tuyo.", "Tu voz.", "Tu sonrisa.", "Tu tiempo.",
+      "Tu amor.", "Tu honestidad.", "Tu comprensión.", "Tu apoyo.", "Tu paciencia.",
+      "Tu lealtad.", "Tu atención.", "Tu cariño.", "Tu presencia.", "Tu aliento.",
+      "Tu tranquilidad.", "Tu respeto.", "Tu confianza.", "Tu ternura.", "Tu calidez.",
+      "Tu cuidado.", "Tu compasión.", "Tu amistad.", "Tus consejos.", "Tu consuelo.",
+      "Tu protección.", "Tu fe en mí.", "Tu confianza en nosotros.", "Tu motivación.", "Tus cumplidos.",
+      "Tu perdón.", "Tu corazón abierto.", "Tu amabilidad.", "Tu forma de pensar.", "Tu ayuda.",
+      "Saber escuchar.", "Tu guía.", "Tu aceptacion.", "Tu fidelidad.", "Tu gratitud.",
+      "Tu compañía en los pequeños momentos.", "Tus palabras de afirmación.", "Tu.", "Tus abrazos.", "Tus abrazos cuando más los necesito.",
+      "Tus besos porque sí.", "Tu risa.", "Tu sentido del humor.", "Tu energía positiva.", "Tu fuerza cuando soy débil.",
+      "Tu calma cuando tengo ansiedad.", "Tu mano firme.", "Tu hombro.", "Tu apoyo cuando dudo.", "Celebrar mis victorias.",
+      "Paciencia con mis defectos.", "Tu honestidad incluso cuando duele.", "Tu vulnerabilidad.", "Tus sueños.", "Tus metas.",
+      "Tu comunicación.", "Tu lealtad.", "Tu capacidad para tranquilizarme.", "Tu sinceridad.", "Tu constancia.",
+      "Tu compromiso.", "Tu esfuerzo.", "Tus sorpresas.", "Tu dedicación.", "Tu calma en el caos.",
+      "Tu fortaleza.", "Tu entrega.", "Tus ganas de crecer.", "Respetar mis límites.", "Creer en mi potencial.",
+      "Tu fidelidad.", "Nuestro trabajo en equipo.", "Comprender mi pasado.", "Ilusionarte por nuestro futuro.", "Elegirnos todos los días.",
+      "Tu bondad con mi familia y amigos.", "Hacerme sentir incluido.", "Recordarme que me amas.", "Hacerme sentir especial.", "El silencio compartido.",
+      "Que confíes en mí.", "Que pienses en mi.", "Soñar conmigo.", "Mantener la calma durante los problemas.", "Tu paz en medio de las tormentas.",
+      "Hacerme reír.", "Hacerme sentir seguro.", "Amarme en todas las etapas.", "Darme esperanza cuando la necesito.", "Ser mi fuerza cuando me rompo.",
+      "Tu corazón.", "Tu esfuerzo.", "Tu tiempo cuando me siento solo.", "Tu amor cuando siento que no lo merezco.", "Tú. Siempre."
+    ];
+
+    let currentSlide = 0;
+
+    function renderSlide() {
+      document.getElementById('card-content').innerHTML = slides[currentSlide].html;
+      document.getElementById('next-btn').innerText = slides[currentSlide].btnText;
+    }
+
+    function nextSlide() {
+      if (currentSlide < slides.length - 1) {
+        currentSlide++;
+        renderSlide();
+      } else {
+        triggerExplosion();
+      }
+    }
+
+    function triggerExplosion() {
+      // 1. Ocultar contenedor inicial y mostrar el grid final
+      document.getElementById('main-container').classList.add('hidden');
+      const finalList = document.getElementById('final-list');
+      finalList.classList.remove('hidden');
+
+      // 2. Disparar confeti masivo
+      confetti({
+        particleCount: 150,
+        spread: 100,
+        origin: { y: 0.5 }
+      });
+
+      // 3. Renderizar las 100 tarjetas saliendo disparadas rápidamente en cadena
+      const container = document.getElementById('items-container');
+      container.innerHTML = '';
+
+      items.forEach((text, index) => {
+        const item = document.createElement('div');
+        item.className = 'burst-item';
+        item.innerHTML = `<span>${index + 1}.</span> ${text}`;
+
+        // Calculamos un vector aleatorio de origen para la simulación de disparo desde el centro
+        const randomX = (Math.random() - 0.5) * 600 + 'px';
+        const randomY = (Math.random() - 0.5) * 600 + 'px';
+        item.style.setProperty('--tx', randomX);
+        item.style.setProperty('--ty', randomY);
+
+        // Delay ultrarrápido por tarjeta (15ms entre cada una para crear la ráfaga)
+        item.style.animationDelay = `${index * 0.025}s`;
+
+        container.appendChild(item);
+      });
+    }
+
+    // Inicializar primera slide
+    renderSlide();
+  </script>
+</body>
+</html>
